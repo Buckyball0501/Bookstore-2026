@@ -6,22 +6,21 @@
 #include <vector>
 
 enum class CommandType {
-    QUIT, EXIT,
-    SU, LOGOUT, REGISTER, PASSWD,
-    USERADD, DELETE_USER,
+    QUIT, EXIT, SU, LOGOUT,
+    REGISTER, PASSWD, USERADD, DELETE_USER,
     SHOW_BOOK, BUY, SELECT, MODIFY, IMPORT,
     SHOW_FINANCE, REPORT_FINANCE, REPORT_EMPLOYEE,
     LOG, EMPTY, INVALID
 };
 
 struct ParsedCommand {
-    CommandType type;
+    CommandType type = CommandType::INVALID;
     std::vector<std::string> args;
 };
 
 class Parser {
 public:
-    ParsedCommand parse(const std::string& line) const;
+    ParsedCommand parse(const char* line) const;
     bool isValidUserId(const std::string& s) const;
     bool isValidPassword(const std::string& s) const;
     bool isValidUsername(const std::string& s) const;
