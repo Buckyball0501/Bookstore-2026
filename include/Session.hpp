@@ -7,25 +7,29 @@
 #include <unordered_map>
 
 class Session {
+private:
+    struct StackEntry {
+        std::string userID;
+        int privilege;
+        std::string selectedBook;
+    };
+    std::vector<StackEntry> loginStack;
+
 public:
     Session();
 
     const std::string& currentUser() const;
     int currentPrivilege() const;
+    const std::string& selectedBook() const;
     bool isLoggedIn() const;
 
-    void pushUser(const std::string& userID);
+    void pushUser(const std::string& userID, int privilege);
     void popUser();
     void clear();
 
     void selectBook(const std::string& isbn);
     void clearSelectedBook();
-    const std::string& selectedBook() const;
     bool hasSelectedBook() const;
-
-private:
-    std::vector<std::string> loginStack;
-    std::unordered_map<std::string, std::string> selectedBooks;
 };
 
 #endif // SESSION_HPP
