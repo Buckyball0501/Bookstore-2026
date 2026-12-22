@@ -7,16 +7,16 @@
 #include <vector>
 
 class LogManager {
+private:
+    FileStore& store;
+
 public:
     explicit LogManager(FileStore& store);
 
     void appendOperation(const Operation& operation);
-    std::vector<Operation> getOperations() const;
-    void reportEmployee() const;
-    void log() const;
-
-private:
-    FileStore& store;
+    std::vector<Operation> getOperations();
+    void reportEmployee();
+    void log();
 };
 
 #endif // LOGMANAGER_HPP
