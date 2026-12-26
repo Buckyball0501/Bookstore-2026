@@ -29,14 +29,12 @@ struct Transaction {
     char isbn[21];
     int quantity;
     long long amountCents;
-    long long timestamp;
 };
 
 struct Operation {
     char userID[31];
     char type[31];
     char object[128];
-    long long timestamp;
 };
 
 #endif // TYPES_HPP

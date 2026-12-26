@@ -19,6 +19,12 @@ const std::string& Session::selectedBook() const {
 bool Session::isLoggedIn() const {
     return !loginStack.empty();
 }
+bool Session::containsUser(const std::string& userID) const {
+    for (const auto& entry : loginStack) {
+        if (entry.userID == userID) return true;
+    }
+    return false;
+}
 
 void Session::pushUser(const std::string& userID, int privilege) {
     loginStack.push_back({userID, privilege, ""});

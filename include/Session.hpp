@@ -22,6 +22,7 @@ public:
     int currentPrivilege() const;
     const std::string& selectedBook() const;
     bool isLoggedIn() const;
+    bool containsUser(const std::string& userID) const;
 
     void pushUser(const std::string& userID, int privilege);
     void popUser();
