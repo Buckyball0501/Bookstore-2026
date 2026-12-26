@@ -52,6 +52,7 @@ int BlockListIndex::allocBlock(BlockNode& block) {
 }
 
 void BlockListIndex::flushInfo() {
+    cacheFlush();
     river.write_info(firstBlock, 1);
     river.write_info(lastBlock, 2);
     river.write_info(totalEntries, 3);
@@ -300,7 +301,9 @@ std::vector<Entry> BlockListIndex::getAll() {
 }
 
 BlockListIndex::BlockListIndex(const std::string& fileName) : fileName(fileName) {}
-BlockListIndex::~BlockListIndex() {}
+BlockListIndex::~BlockListIndex() {
+    cacheFlush();
+}
 
 FileStore::FileStore() {}
 FileStore::~FileStore() {}
@@ -444,6 +447,9 @@ std::vector<Book> FileStore::findBooksByField(const char* field, const char* val
         bookRiver.read(b, off);
         res.push_back(b);
     }
+    std::sort(res.begin(), res.end(), [](const Book& x, const Book& y) {
+        return std::strcmp(x.isbn, y.isbn) < 0;
+    });
     return res;
 }
 

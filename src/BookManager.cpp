@@ -2,6 +2,27 @@
 #include <cstring>
 #include <algorithm>
 
+namespace {
+long long parsePriceToCents(const char* s) {
+    long long yuan = 0;
+    const char* dot = std::strchr(s, '.');
+    if (!dot) {
+        return std::atoll(s) * 100;
+    }
+    for (const char* p = s; p < dot; ++p) {
+        yuan = yuan * 10 + (*p - '0');
+    }
+    int frac = 0;
+    int digits = 0;
+    for (const char* p = dot + 1; *p; ++p) {
+        frac = frac * 10 + (*p - '0');
+        ++digits;
+    }
+    if (digits == 1) frac *= 10;
+    return yuan * 100 + frac;
+}
+}
+
 BookManager::BookManager(FileStore& store, Session& session, FinanceManager& finance, LogManager& logger)
     : store(store), session(session), finance(finance), logger(logger) {}
 
@@ -12,26 +33,27 @@ std::vector<Book> BookManager::showBooks(const char* field, const char* value) {
     return store.findBooksByField(field, value);
 }
 
-bool BookManager::buy(const char* isbn, int quantity) {
-    if (quantity <= 0) return false;
+long long BookManager::buy(const char* isbn, int quantity) {
+    if (quantity <= 0) return -1;
     Book book{};
-    if (!store.loadBook(isbn, book)) return false;
-    if (book.stock < quantity) return false;
+    if (!store.loadBook(isbn, book)) return -1;
+    if (book.stock < quantity) return -1;
     book.stock -= quantity;
     store.deleteBook(isbn);
     store.saveBook(book);
+    long long total = book.priceCents * quantity;
     Transaction transaction{};
     transaction.type = 'B';
     std::strcpy(transaction.isbn, isbn);
     transaction.quantity = quantity;
-    transaction.amountCents = book.priceCents * quantity;
+    transaction.amountCents = total;
     finance.appendTransaction(transaction);
     Operation operation{};
     std::strcpy(operation.userID, session.currentUser().c_str());
     std::strcpy(operation.type, "buy");
     std::strcpy(operation.object, isbn);
     logger.appendOperation(operation);
-    return true;
+    return total;
 }
 
 bool BookManager::select(const char* isbn) {
@@ -63,6 +85,8 @@ bool BookManager::modify(const std::vector<std::string>& args) {
         const std::string& value = args[i + 1];
         if (field == "ISBN") {
             if (value == oldIsbn) return false;
+            Book existing{};
+            if (store.loadBook(value.c_str(), existing)) return false;
             hasIsbn = true;
             newIsbn = value;
             std::strcpy(book.isbn, value.c_str());
@@ -73,7 +97,7 @@ bool BookManager::modify(const std::vector<std::string>& args) {
         } else if (field == "keyword") {
             std::strcpy(book.keyword, value.c_str());
         } else if (field == "price") {
-            book.priceCents = static_cast<long long>(std::stod(value) * 100);
+            book.priceCents = parsePriceToCents(value.c_str());
         } else {
             return false;
         }
@@ -81,12 +105,13 @@ bool BookManager::modify(const std::vector<std::string>& args) {
     store.deleteBook(oldIsbn.c_str());
     store.saveBook(book);
     if (hasIsbn) {
-        session.selectBook(newIsbn.c_str());
+        session.renameSelectedBook(oldIsbn, newIsbn);
     }
     return true;
 }
 
-bool BookManager::import(int quantity, long long totalCostCents) {
+bool BookManager::import(int quantity, const char* totalCost) {
+    long long totalCostCents = parsePriceToCents(totalCost);
     if (quantity <= 0 || totalCostCents <= 0) return false;
     if (!session.hasSelectedBook()) return false;
     std::string isbn = session.selectedBook();

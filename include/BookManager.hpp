@@ -20,10 +20,10 @@ public:
     BookManager(FileStore& store, Session& session, FinanceManager& finance, LogManager& logger);
 
     std::vector<Book> showBooks(const char* field, const char* value);
-    bool buy(const char* isbn, int quantity);
+    long long buy(const char* isbn, int quantity);
     bool select(const char* isbn);
     bool modify(const std::vector<std::string>& args);
-    bool import(const int quantity, long long totalCostCents);
+    bool import(const int quantity, const char* totalCost);
 };
 
 #endif // BOOKMANAGER_HPP

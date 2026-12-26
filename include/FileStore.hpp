@@ -69,6 +69,7 @@ public:
         file.seekp(0, std::ios::end);
         int index = static_cast<int>(file.tellp());
         file.write(reinterpret_cast<char *>(&t), sizeof(T));
+        file.flush();
         return index;
     }
 
@@ -76,6 +77,7 @@ public:
         ensureOpen();
         file.seekp(index, std::ios::beg);
         file.write(reinterpret_cast<char *>(&t), sizeof(T));
+        file.flush();
     }
 
     void read(T& t, int index) {

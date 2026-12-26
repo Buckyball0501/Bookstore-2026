@@ -46,3 +46,11 @@ bool Session::hasSelectedBook() const {
     if (loginStack.empty()) return false;
     return !loginStack.back().selectedBook.empty();
 }
+
+void Session::renameSelectedBook(const std::string& oldIsbn, const std::string& newIsbn) {
+    for (auto& entry : loginStack) {
+        if (entry.selectedBook == oldIsbn) {
+            entry.selectedBook = newIsbn;
+        }
+    }
+}

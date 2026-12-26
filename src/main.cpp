@@ -32,6 +32,35 @@ int main() {
             session.clear();
             break;
         }
+        int need = 0;
+        switch (cmd.type) {
+            case CommandType::LOGOUT:
+            case CommandType::PASSWD:
+            case CommandType::SHOW_BOOK:
+            case CommandType::BUY:
+                need = PRIV_CUSTOMER;
+                break;
+            case CommandType::USERADD:
+            case CommandType::SELECT:
+            case CommandType::MODIFY:
+            case CommandType::IMPORT:
+                need = PRIV_STAFF;
+                break;
+            case CommandType::DELETE_USER:
+            case CommandType::SHOW_FINANCE:
+            case CommandType::REPORT_FINANCE:
+            case CommandType::REPORT_EMPLOYEE:
+            case CommandType::LOG:
+                need = PRIV_ROOT;
+                break;
+            default:
+                need = PRIV_GUEST;
+                break;
+        }
+        if (session.currentPrivilege() < need) {
+            std::cout << "Invalid\n";
+            continue;
+        }
         switch (cmd.type) {
             case CommandType::SU: {
                 bool flag = false;
@@ -97,8 +126,11 @@ int main() {
                 break;
             }
             case CommandType::BUY: {
-                if (!book.buy(cmd.args[0].c_str(), std::stoi(cmd.args[1]))) {
+                long long total = book.buy(cmd.args[0].c_str(), std::stoi(cmd.args[1]));
+                if (total < 0) {
                     std::cout << "Invalid\n";
+                } else {
+                    std::cout << std::fixed << std::setprecision(2) << total / 100.0 << "\n";
                 }
                 break;
             }
@@ -115,15 +147,19 @@ int main() {
                 break;
             }
             case CommandType::IMPORT: {
-                long long totalCostCents = static_cast<long long>(std::stod(cmd.args[1]) * 100);
-                if (!book.import(std::stoi(cmd.args[0]), totalCostCents)) {
+                if (!book.import(std::stoi(cmd.args[0]), cmd.args[1].c_str())) {
                     std::cout << "Invalid\n";
                 }
                 break;
             }
             case CommandType::SHOW_FINANCE: {
-                int count = cmd.args.empty() ? 0 : std::stoi(cmd.args[0]);
-                finance.showFinance(count, !cmd.args.empty());
+                int count = 0;
+                bool hasCount = false;
+                if (!cmd.args.empty()) {
+                    count = std::stoi(cmd.args[0]);
+                    hasCount = true;
+                }
+                finance.showFinance(count, hasCount);
                 break;
             }
             case CommandType::REPORT_FINANCE: {

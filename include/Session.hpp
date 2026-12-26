@@ -31,6 +31,8 @@ public:
     void selectBook(const std::string& isbn);
     void clearSelectedBook();
     bool hasSelectedBook() const;
+
+    void renameSelectedBook(const std::string& oldIsbn, const std::string& newIsbn);
 };
 
 #endif // SESSION_HPP

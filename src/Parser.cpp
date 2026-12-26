@@ -161,9 +161,14 @@ ParsedCommand Parser::parse(const char* raw) const {
                 res.type = CommandType::INVALID;
                 return res;
             }
-            if (res.args.size() == 2 && !isValidQuantity(res.args[1])) {
-                res.type = CommandType::INVALID;
-                return res;
+            if (res.args.size() == 2) {
+                if (!isValidQuantity(res.args[1])) {
+                    res.type = CommandType::INVALID;
+                    return res;
+                }
+                res.args = {res.args[1]};
+            } else {
+                res.args.clear();
             }
             res.type = CommandType::SHOW_FINANCE;
         } else {
