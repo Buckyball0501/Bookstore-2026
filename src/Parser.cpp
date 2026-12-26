@@ -3,6 +3,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <climits>
+#include <algorithm>
 
 namespace {
 
@@ -344,14 +345,22 @@ bool Parser::isValidKeyword(const std::string& s) const {
         if (!isASCIIVisible(c) || c == '"') return false;
     }
     if (s.front() == '|' || s.back() == '|') return false;
-    bool prevBar = false;
-    for (char c : s) {
-        if (c == '|') {
-            if (prevBar) return false;
-            prevBar = true;
+    std::vector<std::string> parts;
+    std::string cur;
+    for (char ch : s) {
+        if (ch == '|') {
+            if (cur.empty()) return false;
+            parts.push_back(cur);
+            cur.clear();
         } else {
-            prevBar = false;
+            cur.push_back(ch);
         }
+    }
+    if (cur.empty()) return false;
+    parts.push_back(cur);
+    std::sort(parts.begin(), parts.end());
+    for (int i = 1; i < parts.size(); i++) {
+        if (parts[i] == parts[i - 1]) return false;
     }
     return true;
 }

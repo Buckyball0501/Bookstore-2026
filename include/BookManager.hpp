@@ -10,20 +10,20 @@
 #include <vector>
 
 class BookManager {
-public:
-    BookManager(FileStore& store, Session& session, FinanceManager& finance, LogManager& logger);
-
-    std::vector<Book> showBooks(const std::string& filterType, const std::string& filterValue) const;
-    bool buy(const std::string& isbn, int quantity);
-    bool select(const std::string& isbn);
-    bool modify(const std::string& field, const std::string& value);
-    bool import(const int quantity, long long totalCostCents);
-
 private:
     FileStore& store;
     Session& session;
     FinanceManager& finance;
     LogManager& logger;
+
+public:
+    BookManager(FileStore& store, Session& session, FinanceManager& finance, LogManager& logger);
+
+    std::vector<Book> showBooks(const char* field, const char* value);
+    bool buy(const char* isbn, int quantity);
+    bool select(const char* isbn);
+    bool modify(const std::vector<std::string>& args);
+    bool import(const int quantity, long long totalCostCents);
 };
 
 #endif // BOOKMANAGER_HPP
