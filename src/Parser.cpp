@@ -6,7 +6,6 @@
 #include <algorithm>
 
 namespace {
-
 bool isIdChar(char c) {
     return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
 }
@@ -52,7 +51,6 @@ bool parseOption(const std::string& token, std::string& key, std::string& value,
 
     return true;
 }
-
 }
 
 ParsedCommand Parser::parse(const char* raw) const {
@@ -62,7 +60,6 @@ ParsedCommand Parser::parse(const char* raw) const {
         return res;
     }
     std::string line(raw);
-    if (!line.empty() && line.back() == '\r') line.pop_back();
     if (!isLegalLine(line)) {
         res.type = CommandType::INVALID;
         return res;
