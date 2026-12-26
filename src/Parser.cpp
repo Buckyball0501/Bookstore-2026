@@ -196,7 +196,7 @@ ParsedCommand Parser::parse(const char* raw) const {
                 res.type = CommandType::INVALID;
                 return res;
             }
-            if (key == "keyword" && (!quoted || !isValidKeyword(value))) {
+            if (key == "keyword" && (!quoted || !isValidKeyword(value) || value.find('|') != std::string::npos)) {
                 res.type = CommandType::INVALID;
                 return res;
             }
